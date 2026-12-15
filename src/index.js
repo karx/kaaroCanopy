@@ -92,10 +92,10 @@ export function createCanopy(el, opts = {}) {
   const parts = [eyebrow, stage];
   if (o.controls) {
     playBtn = h(d, 'button', { type: 'button', class: 'kc-btn kc-btn--primary' });
-    prevBtn = h(d, 'button', { type: 'button', class: 'kc-btn', 'aria-label': 'Previous word' }, [h(d, 'span', { 'aria-hidden': 'true', text: '←' }), ' Prev']);
-    nextBtn = h(d, 'button', { type: 'button', class: 'kc-btn', 'aria-label': 'Next word' }, ['Next ', h(d, 'span', { 'aria-hidden': 'true', text: '→' })]);
+    prevBtn = h(d, 'button', { type: 'button', class: 'kc-btn', 'aria-label': 'Previous word' }, [h(d, 'span', { 'aria-hidden': 'true', text: '←' }), h(d, 'span', { class: 'kc-btn-text', text: ' Prev' })]);
+    nextBtn = h(d, 'button', { type: 'button', class: 'kc-btn', 'aria-label': 'Next word' }, [h(d, 'span', { class: 'kc-btn-text', text: 'Next ' }), h(d, 'span', { 'aria-hidden': 'true', text: '→' })]);
     speedSel = h(d, 'select', { class: 'kc-select', id: id + '-speed' });
-    for (const [ms, name] of SPEEDS) speedSel.append(h(d, 'option', { value: String(ms), text: name + ' · ' + ms + ' ms' }));
+    for (const [ms, name] of SPEEDS) speedSel.append(h(d, 'option', { value: String(ms), text: name + ' ' + ms + 'ms' }));
     const speedLabel = h(d, 'label', { class: 'kc-label', for: id + '-speed', text: 'Speed' });
     parts.push(h(d, 'div', { class: 'kc-controls' }, [playBtn, prevBtn, nextBtn, h(d, 'span', { class: 'kc-speed' }, [speedLabel, speedSel])]));
   }
@@ -131,7 +131,7 @@ export function createCanopy(el, opts = {}) {
   });
   if (speedSel) {
     const s = String(player.speed);
-    if (![...speedSel.options].some((op) => op.value === s)) speedSel.append(h(d, 'option', { value: s, text: 'Custom · ' + s + ' ms' }));
+    if (![...speedSel.options].some((op) => op.value === s)) speedSel.append(h(d, 'option', { value: s, text: 'Custom ' + s + 'ms' }));
     speedSel.value = s;
   }
 
@@ -264,7 +264,7 @@ export function createCanopy(el, opts = {}) {
   function setSpeed(ms) {
     const v = player.setSpeed(clampSpeed(ms));
     if (speedSel && speedSel.value !== String(v)) {
-      if (![...speedSel.options].some((op) => op.value === String(v))) speedSel.append(h(d, 'option', { value: String(v), text: 'Custom · ' + v + ' ms' }));
+      if (![...speedSel.options].some((op) => op.value === String(v))) speedSel.append(h(d, 'option', { value: String(v), text: 'Custom ' + v + 'ms' }));
       speedSel.value = String(v);
     }
     emit('speed', { speed: v });

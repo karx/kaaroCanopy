@@ -76,6 +76,7 @@
   border: 1px solid var(--kc-border);
   border-radius: 0;
   font: 400 14px/20px var(--kc-font-mono);
+  container-type: inline-size;
 }
 .kc *, .kc *::before, .kc *::after { box-sizing: border-box; }
 .kc p { margin: 0; }
@@ -161,6 +162,20 @@
   width: 1px; height: 1px;
   margin: -1px; padding: 0; border: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ── narrow panels: one row of controls, shorter stage, no hint ───────── */
+@container (max-width: 520px) {
+  .kc-eyebrow { gap: 4px 12px; }
+  .kc-stage { height: min(var(--kc-stage-h), 144px); }
+  .kc-controls { flex-wrap: nowrap; gap: 4px; }
+  .kc-btn { padding: 0 12px; }
+  .kc-btn--primary { min-width: 88px; }
+  .kc-btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .kc-speed { gap: 4px; min-width: 0; }
+  .kc-speed .kc-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .kc-select { min-width: 0; max-width: 100%; padding: 0 8px; }
+  .kc-hint { display: none; }
 }
 
 /* ── reader: the current line and word, in the poem itself ───────────── */
