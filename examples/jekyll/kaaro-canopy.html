@@ -1,0 +1,16 @@
+{% comment %}
+  _includes/kaaro-canopy.html for a Jekyll site. Vendor dist/ into
+  assets/vendor/kaaro-canopy/<version>/ and include this at the end of a layout
+  that has <div id="canopy"></div> and the poem in #viz-poem.
+{% endcomment %}
+{% assign kc = '/assets/vendor/kaaro-canopy/0.1.0/' %}
+<link rel="stylesheet" href="{{ kc | append: 'kaaro-canopy.css' | relative_url }}">
+<script src="{{ kc | append: 'kaaro-canopy.iife.js' | relative_url }}"></script>
+<script>
+  (function () {
+    var el = document.getElementById('canopy');
+    var poem = document.getElementById('viz-poem');
+    if (!el || !poem || !window.KaaroCanopy) return;
+    KaaroCanopy.createCanopy(el, { reader: poem, theme: 'light', label: 'Word tree for {{ page.title | strip_html | escape }}' });
+  })();
+</script>

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kaaroCanopy · a word tree that follows your reading</title>
+  <meta name="description" content="kaaroCanopy draws a branching word tree centred on the word you are reading, so your place in a poem has a shape. Zero dependencies, SVG, Unicode-aware.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23000'/%3E%3Crect x='7' y='3' width='2' height='10' fill='%2300cccc'/%3E%3Crect x='3' y='6' width='10' height='2' fill='%23ff6600'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="dist/kaaro-canopy.css">
+  <style>
+    :root { --bg:#fffdf5;--panel:#f6f4e8;--card:#ecead9;--border:#d6d2b4;--line:#8c968c;--accent:#ff6600;--label:#7a4f00;--data:#5c5800;--select:#006b6b;--body:#23231a;--muted:#52604f; --mono: 'IBM Plex Mono', 'Courier New', monospace; --words: 'Noto Sans Devanagari', 'Mukta', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    html[data-theme="dark"] { --bg:#000000;--panel:#080800;--card:#101008;--border:#1e1e00;--line:#445544;--accent:#ff6600;--label:#ffaa00;--data:#e8e000;--select:#00cccc;--body:#ccccaa;--muted:#8a9a8a; }
+    @media (prefers-color-scheme: dark) { html[data-theme="auto"] { --bg:#000000;--panel:#080800;--card:#101008;--border:#1e1e00;--line:#445544;--accent:#ff6600;--label:#ffaa00;--data:#e8e000;--select:#00cccc;--body:#ccccaa;--muted:#8a9a8a; } }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg); color: var(--body); }
+    body { margin: 0; font: 400 16px/24px var(--words); }
+    a { color: var(--select); text-underline-offset: 4px; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--select); outline-offset: 2px; }
+    .skip { position: absolute; left: 16px; top: -64px; padding: 12px 16px; background: var(--panel); color: var(--body); border: 1px solid var(--line); font: 500 12px/20px var(--mono); text-transform: uppercase; letter-spacing: .08em; z-index: 10; }
+    .skip:focus { top: 16px; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+    .eyebrow { margin: 0 0 8px; font: 500 12px/16px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--label); }
+    header.top { padding: 48px 0 32px; border-bottom: 1px solid var(--border); display: grid; gap: 16px; grid-template-columns: 1fr auto; align-items: end; }
+    h1 { margin: 0; font: 700 40px/48px var(--mono); letter-spacing: -.02em; }
+    .lede { margin: 8px 0 0; max-width: 60ch; color: var(--body); }
+    .theme { display: inline-flex; justify-self: start; border: 1px solid var(--line); }
+    .theme button { min-height: 44px; min-width: 64px; padding: 0 12px; border: 0; border-right: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--muted); font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+    .theme button:last-child { border-right: 0; }
+    .theme button[aria-pressed="true"] { color: var(--select); background: var(--bg); box-shadow: inset 0 -2px 0 var(--select); }
+    .theme button:hover { color: var(--select); }
+    main.layout { display: grid; gap: 32px; padding: 32px 0 48px; }
+    .tree-col { position: sticky; top: 0; z-index: 2; background: var(--bg); padding-top: 8px; align-self: start; }
+    .tree-col .kc { --kc-stage-h: 160px; }
+    .poem h2 { margin: 0; font: 700 28px/36px var(--words); }
+    .byline { margin: 4px 0 24px; font: 400 14px/20px var(--mono); color: var(--muted); }
+    #poem-text p { margin: 0 0 24px; font: 400 20px/36px var(--words); }
+    #poem-text .kc-seg { scroll-margin-top: 50vh; }
+    section.use { padding: 32px 0 48px; border-top: 1px solid var(--border); display: grid; gap: 16px; }
+    section.use h2 { margin: 0; font: 700 20px/28px var(--mono); }
+    pre { margin: 0; padding: 16px; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--border); font: 400 13px/20px var(--mono); color: var(--body); }
+    .cols { display: grid; gap: 16px; }
+    footer { padding: 24px 0 48px; border-top: 1px solid var(--border); font: 400 12px/20px var(--mono); color: var(--muted); }
+    footer p { margin: 0 0 4px; }
+    @media (min-width: 960px) {
+      main.layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+      .poem { order: 1; }
+      .tree-col { order: 2; top: 16px; }
+      .tree-col .kc { --kc-stage-h: 320px; }
+      #poem-text .kc-seg { scroll-margin-top: 0; }
+      .cols { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 640px) {
+      header.top { grid-template-columns: 1fr; padding-top: 32px; }
+      h1 { font-size: 28px; line-height: 36px; }
+      .tree-col .kc { padding: 12px; gap: 8px; }
+      .tree-col .kc-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#poem">Skip to the poem</a>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <p class="eyebrow">kaaro · canopy · v0.1.0</p>
+        <h1>Read with a canopy.</h1>
+        <p class="lede">A word tree centred on the word you are reading. Its branches are the lines that word lives in, so your place in the poem has a shape you can come back to.</p>
+      </div>
+      <div class="theme" role="group" aria-label="Theme">
+        <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
+        <button type="button" data-theme="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme="dark" aria-pressed="false">Dark</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="tree-col" aria-labelledby="tree-h">
+        <h2 id="tree-h" class="eyebrow">Word tree</h2>
+        <div id="canopy"></div>
+      </section>
+
+      <article id="poem" class="poem" aria-labelledby="poem-h" tabindex="-1">
+        <p class="eyebrow">Poem</p>
+        <h2 id="poem-h" lang="hi">रश्मिरथी</h2>
+        <p class="byline"><span lang="hi">रामधारी सिंह ‘दिनकर’</span> · Rashmirathi, third canto</p>
+        <div id="poem-text" lang="hi">
+        <p>वर्षों तक वन में घूम-घूम,<br>
+          बाधा-विघ्नों को चूम-चूम,<br>
+          सह धूप-घाम, पानी-पत्थर,<br>
+          पांडव आये कुछ और निखर।<br>
+          सौभाग्य न सब दिन सोता है,<br>
+          देखें, आगे क्या होता है।</p>
+        <p>मैत्री की राह बताने को,<br>
+          सबको सुमार्ग पर लाने को,<br>
+          दुर्योधन को समझाने को,<br>
+          भीषण विध्वंस बचाने को,<br>
+          भगवान् हस्तिनापुर आये,<br>
+          पांडव का संदेशा लाये।</p>
+        <p>‘दो न्याय अगर तो आधा दो,<br>
+          पर, इसमें भी यदि बाधा हो,<br>
+          तो दे दो केवल पाँच ग्राम,<br>
+          रक्खो अपनी धरती तमाम।<br>
+          हम वहीं खुशी से खायेंगे,<br>
+          परिजन पर असि न उठायेंगे!</p>
+        <p>दुर्योधन वह भी दे ना सका,<br>
+          आशीष समाज की ले न सका,<br>
+          उलटे, हरि को बाँधने चला,<br>
+          जो था असाध्य, साधने चला।<br>
+          जब नाश मनुज पर छाता है,<br>
+          पहले विवेक मर जाता है।</p>
+        <p>हरि ने भीषण हुंकार किया,<br>
+          अपना स्वरूप-विस्तार किया,<br>
+          डगमग-डगमग दिग्गज डोले,<br>
+          भगवान् कुपित होकर बोले-<br>
+          ‘जंजीर बढ़ा कर साध मुझे,<br>
+          हाँ, हाँ दुर्योधन! बाँध मुझे।</p>
+        <p>यह देख, गगन मुझमें लय है,<br>
+          यह देख, पवन मुझमें लय है,<br>
+          मुझमें विलीन झंकार सकल,<br>
+          मुझमें लय है संसार सकल।<br>
+          अमरत्व फूलता है मुझमें,<br>
+          संहार झूलता है मुझमें।</p>
+        <p>‘उदयाचल मेरा दीप्त भाल,<br>
+          भूमंडल वक्षस्थल विशाल,<br>
+          भुज परिधि-बन्ध को घेरे हैं,<br>
+          मैनाक-मेरु पग मेरे हैं।<br>
+          दिपते जो ग्रह नक्षत्र निकर,<br>
+          सब हैं मेरे मुख के अन्दर।</p>
+        <p>‘दृग हों तो दृश्य अकाण्ड देख,<br>
+          मुझमें सारा ब्रह्माण्ड देख,<br>
+          चर-अचर जीव, जग, क्षर-अक्षर,<br>
+          नश्वर मनुष्य सुरजाति अमर।<br>
+          शत कोटि सूर्य, शत कोटि चन्द्र,<br>
+          शत कोटि सरित, सर, सिन्धु मन्द्र।</p>
+        <p>‘शत कोटि विष्णु, ब्रह्मा, महेश,<br>
+          शत कोटि विष्णु जलपति, धनेश,<br>
+          शत कोटि रुद्र, शत कोटि काल,<br>
+          शत कोटि दण्डधर लोकपाल।<br>
+          जञ्जीर बढ़ाकर साध इन्हें,<br>
+          हाँ-हाँ दुर्योधन! बाँध इन्हें।</p>
+        <p>‘भूलोक, अतल, पाताल देख,<br>
+          गत और अनागत काल देख,<br>
+          यह देख जगत का आदि-सृजन,<br>
+          यह देख, महाभारत का रण,<br>
+          मृतकों से पटी हुई भू है,<br>
+          पहचान, इसमें कहाँ तू है।</p>
+        <p>‘अम्बर में कुन्तल-जाल देख,<br>
+          पद के नीचे पाताल देख,<br>
+          मुट्ठी में तीनों काल देख,<br>
+          मेरा स्वरूप विकराल देख।<br>
+          सब जन्म मुझी से पाते हैं,<br>
+          फिर लौट मुझी में आते हैं।</p>
+        <p>‘जिह्वा से कढ़ती ज्वाल सघन,<br>
+          साँसों में पाता जन्म पवन,<br>
+          पड़ जाती मेरी दृष्टि जिधर,<br>
+          हँसने लगती है सृष्टि उधर!<br>
+          मैं जभी मूँदता हूँ लोचन,<br>
+          छा जाता चारों ओर मरण।</p>
+        <p>‘बाँधने मुझे तो आया है,<br>
+          जंजीर बड़ी क्या लाया है?<br>
+          यदि मुझे बाँधना चाहे मन,<br>
+          पहले तो बाँध अनन्त गगन।<br>
+          सूने को साध न सकता है,<br>
+          वह मुझे बाँध कब सकता है?</p>
+        <p>‘हित-वचन नहीं तूने माना,<br>
+          मैत्री का मूल्य न पहचाना,<br>
+          तो ले, मैं भी अब जाता हूँ,<br>
+          अन्तिम संकल्प सुनाता हूँ।<br>
+          याचना नहीं, अब रण होगा,<br>
+          जीवन-जय या कि मरण होगा।</p>
+        <p>‘टकरायेंगे नक्षत्र-निकर,<br>
+          बरसेगी भू पर वह्नि प्रखर,<br>
+          फण शेषनाग का डोलेगा,<br>
+          विकराल काल मुँह खोलेगा।<br>
+          दुर्योधन! रण ऐसा होगा।<br>
+          फिर कभी नहीं जैसा होगा।</p>
+        <p>‘भाई पर भाई टूटेंगे,<br>
+          विष-बाण बूँद-से छूटेंगे,<br>
+          वायस-श्रृगाल सुख लूटेंगे,<br>
+          सौभाग्य मनुज के फूटेंगे।<br>
+          आखिर तू भूशायी होगा,<br>
+          हिंसा का पर, दायी होगा।’</p>
+        <p>थी सभा सन्न, सब लोग डरे,<br>
+          चुप थे या थे बेहोश पड़े।<br>
+          केवल दो नर ना अघाते थे,<br>
+          धृतराष्ट्र-विदुर सुख पाते थे।<br>
+          कर जोड़ खड़े प्रमुदित,<br>
+          निर्भय, दोनों पुकारते थे ‘जय-जय’!</p>
+        </div>
+      </article>
+    </main>
+
+    <section class="use" aria-labelledby="use-h">
+      <p class="eyebrow">Use it</p>
+      <h2 id="use-h">One script, one stylesheet, no dependencies.</h2>
+      <div class="cols">
+<pre><code>&lt;link rel="stylesheet" href="kaaro-canopy.css"&gt;
+&lt;script src="kaaro-canopy.iife.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  KaaroCanopy.createCanopy(
+    document.getElementById('canopy'),
+    { reader: document.getElementById('poem') }
+  );
+&lt;/script&gt;</code></pre>
+<pre><code>// npm i kaaro-canopy
+import { createCanopy } from 'kaaro-canopy';
+import 'kaaro-canopy/kaaro-canopy.css';
+
+const canopy = createCanopy(el, { text, speed: 250 });
+canopy.on('focus', ({ word, line }) =&gt; {});
+canopy.play();</code></pre>
+      </div>
+    </section>
+
+    <footer>
+      <p>kaaroCanopy is MIT licensed. <a href="https://github.com/karx/kaaroCanopy">Source on GitHub</a>.</p>
+      <p>Poem: Ramdhari Singh ‘Dinkar’, Rashmirathi (1952), as published on <a href="https://akriya.co.in/poems/dinkar/">akriya.co.in</a>.</p>
+    </footer>
+  </div>
+
+  <script src="dist/kaaro-canopy.iife.js"></script>
+  <script>
+    (function () {
+      var canopy = KaaroCanopy.createCanopy(document.getElementById('canopy'), {
+        reader: document.getElementById('poem-text'),
+        label: 'Word tree for Rashmirathi',
+        theme: 'auto'
+      });
+      window.canopy = canopy; // handy in devtools and for the smoke test
+      var buttons = document.querySelectorAll('.theme button');
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = b.getAttribute('data-theme');
+          document.documentElement.setAttribute('data-theme', t);
+          canopy.setTheme(t);
+          buttons.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

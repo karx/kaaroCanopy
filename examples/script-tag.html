@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kaaroCanopy · script tag</title>
+  <link rel="stylesheet" href="../dist/kaaro-canopy.css">
+</head>
+<body>
+  <div id="canopy"></div>
+  <div id="poem" lang="hi">
+    <p>वर्षों तक वन में घूम-घूम,<br>बाधा-विघ्नों को चूम-चूम,<br>सह धूप-घाम, पानी-पत्थर,<br>पांडव आये कुछ और निखर।</p>
+  </div>
+  <script src="../dist/kaaro-canopy.iife.js"></script>
+  <script>
+    var canopy = KaaroCanopy.createCanopy(document.getElementById('canopy'), {
+      reader: document.getElementById('poem'),
+      theme: 'light'
+    });
+    canopy.on('focus', function (e) { console.log(e.index, e.word); });
+  </script>
+</body>
+</html>
